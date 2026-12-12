@@ -15,10 +15,7 @@ If you discover a security vulnerability in BreezeLauncher, please report it res
 
 **Do NOT open a public GitHub issue for security vulnerabilities.**
 
-Instead, please use one of the following channels:
-
-- **GitHub Security Advisory** (preferred): go to the "Security" tab → "Report a vulnerability"
-- **Email**: breeze@ifdian.net
+Instead, please report it through the **GitHub Security Advisory**: go to the "Security" tab → "Report a vulnerability".
 
 Please include the following in your report:
 
