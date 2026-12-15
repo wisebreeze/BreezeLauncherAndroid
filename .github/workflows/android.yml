@@ -99,7 +99,7 @@ jobs:
       - name: Setup Java JDK
         # Must come AFTER checkout so `cache: gradle` can locate
         # gradle-wrapper.properties / libs.versions.toml in the workspace.
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           java-version: "21"
           distribution: temurin
@@ -107,7 +107,7 @@ jobs:
 
       - name: Cache submodules
         id: cache-submodules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           # Only cache git's internal submodule store, NOT app/src/main/cpp
           # (which also contains main-repo files like breeze/ that change per commit).
@@ -153,7 +153,7 @@ jobs:
         # runtime. A clean CMake configure on source change is slower by
         # ~10s but guarantees correctness. ccache (below, with
         # restore-keys) still eliminates recompilation of unchanged TUs.
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: app/.cxx
           # NDK version is part of the key because a different NDK produces
@@ -177,7 +177,7 @@ jobs:
         # cache keyed only on minecraft/ inputs means a pure app/ change
         # (the common case) restores the full minecraft .class/.jar
         # outputs and skips recompiling ~500 files.
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: minecraft/build
           # Key on the variant (different applicationId can produce
@@ -190,7 +190,7 @@ jobs:
             mc-${{ matrix.variant }}-${{ runner.os }}-
 
       - name: Cache app build outputs
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             app/build
@@ -237,7 +237,7 @@ jobs:
           ccache -M 2G
 
       - name: Cache ccache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.ccache
           # Key on the same narrow source set as the .cxx cache so a
