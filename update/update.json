@@ -1,9 +1,9 @@
 {
-  "version": "26.12.18",
-  "versionCode": 26121813,
+  "version": "26.12.19",
+  "versionCode": 26121907,
   "forceUpdate": false,
   "forceUpdateBelowVersionCode": 260700,
-  "download": "https://github.com/wisebreeze/BreezeLauncherAndroid/releases/download/v26.12.18/BreezeLauncher-default-release.apk",
-  "md5": "d7368ea6b2c4d93e0065c05f5a56815d",
-  "changeLog": "https://gitee.com/wisebreeze/BreezeLauncherApp/raw/main/changeLog/26.12.18.md"
+  "download": "https://github.com/wisebreeze/BreezeLauncherAndroid/releases/download/v26.12.19/BreezeLauncher-default-release.apk",
+  "md5": "acbb894883a5e785c8b7d1c5b3f680f0",
+  "changeLog": "https://gitee.com/wisebreeze/BreezeLauncherApp/raw/main/changeLog/26.12.19.md"
 }
