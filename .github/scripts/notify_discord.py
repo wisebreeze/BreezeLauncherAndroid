@@ -65,6 +65,7 @@ def main() -> int:
     apk_url = os.environ.get("APK_DOWNLOAD_URL", "").strip()
     if apk_url:
         english = english.rstrip() + "\n\n**Download APK**: [BreezeLauncher-default-release.apk](" + apk_url + ")"
+    english = english.rstrip() + "\n\n**Download**: https://launcher.cubevisage.top"
 
     # Discord embed description limit: 4096 chars
     if len(english) > 4090:
