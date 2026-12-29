@@ -98,11 +98,11 @@ def main() -> int:
             print(f"Discord response: {resp.status} {resp_text}")
     except urllib.error.HTTPError as e:
         resp_text = e.read().decode(errors="replace")[:300]
-        print(f"::error::Discord webhook failed: HTTP {e.code} {resp_text}")
-        return 1
+        print(f"::warning::Discord webhook failed: HTTP {e.code} {resp_text}")
+        return 0
     except Exception as e:
-        print(f"::error::Discord webhook error: {e}")
-        return 1
+        print(f"::warning::Discord webhook error: {e}")
+        return 0
     return 0
 
 

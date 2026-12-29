@@ -408,9 +408,12 @@ jobs:
           print("NOTE: APK must be uploaded manually to this Gitee release.")
           PY
 
-      - name: Notify Discord (English changelog)
+      - name: Notify Discord
         # Posts the English section of the release body to the CubeVisage
-        # Discord server's app channel as a markdown embed.
+        # Discord server's app channel as a markdown embed. Skipped
+        # silently if DISCORD_APP_WEBHOOK is not set or the POST fails —
+        # Discord notification is optional and must never block a release.
+        continue-on-error: true
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_APP_WEBHOOK }}
           CHANGELOG_FILE: /tmp/changelog.md
