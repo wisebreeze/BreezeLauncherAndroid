@@ -350,7 +350,7 @@ jobs:
           git push origin "${{ env.GITEE_BRANCH }}"
           echo "Pushed to Gitee: https://gitee.com/${{ env.GITEE_REPO }}"
 
-      - name: Create Gitee release (changelog only, no APK)
+      - name: Create Gitee release
         # Mirrors the release body to a Gitee release on
         # BreezeLauncherAndroid (same tag). The APK is intentionally NOT
         # attached here — it must be uploaded manually right after this
