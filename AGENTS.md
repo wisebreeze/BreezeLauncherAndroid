@@ -95,33 +95,42 @@ device, so users see the update within 24 hours.
 
 ### 4. Mirror the APK to Gitee (manual, required for Gitee-channel users)
 
-The workflow in step 2 only mirrors `update/` (text files) to the Gitee
-`BreezeLauncherApp` repo. It does **not** mirror the APK. The app's
-Gitee download channel (`FeatureSettings.giteeReleaseUrl`) rewrites the
-`download` URL from `https://github.com/wisebreeze/BreezeLauncherAndroid/...`
-to `https://gitee.com/wisebreeze/BreezeLauncherAndroid/...` — i.e. it
+The release workflow in step 2 does two Gitee things automatically:
+
+- **Mirrors `update/` (text files)** to the Gitee `BreezeLauncherApp`
+  repo (`update.json` + `changeLog/*.md`).
+- **Creates a Gitee release** on `wisebreeze/BreezeLauncherAndroid`
+  (same tag as GitHub) and fills its body with the bilingual changelog.
+
+It does **not** attach the APK to that Gitee release. Gitee caps a single
+release attachment at 100 MB and uploads from GitHub Actions are slow
+(~150 KB/s), so the APK is uploaded manually by the maintainer (or an AI
+agent) right after the workflow finishes.
+
+The app's Gitee download channel (`FeatureSettings.giteeReleaseUrl`)
+rewrites the `download` URL from
+`https://github.com/wisebreeze/BreezeLauncherAndroid/...` to
+`https://gitee.com/wisebreeze/BreezeLauncherAndroid/...` — i.e. it
 expects a release with the same tag and asset name on the Gitee
 **`BreezeLauncherAndroid`** repo (same name as GitHub, **not**
-`BreezeLauncherApp`). Without this mirror, Gitee-channel users
-(mainland China on AUTO) get a 404 when they tap download.
+`BreezeLauncherApp`). Without the APK on that release, Gitee-channel
+users (mainland China on AUTO) get a 404 when they tap download.
 
 After the GitHub release workflow finishes, do this manually:
 
 1. Download the APK from the GitHub release (or reuse the `artifact`
    APK — same file).
-2. Create a release on Gitee `wisebreeze/BreezeLauncherAndroid` with
-   tag `v<versionName>` (the tag may already exist from the mirror
-   workflow; that's fine — create the release on it).
-3. Upload `BreezeLauncher-default-release.apk` as a release asset.
-4. Paste the same bilingual changelog body as the release description.
-5. Verify the download URL returns 200:
+2. The Gitee release on `wisebreeze/BreezeLauncherAndroid` with tag
+   `v<versionName>` already exists (created by the workflow with the
+   changelog body). Just upload the APK to it.
+3. Upload `BreezeLauncher-default-release.apk` as a release asset via
+   `POST /repos/{owner}/{repo}/releases/{id}/attach_files`.
+4. Verify the download URL returns 200:
    `https://gitee.com/wisebreeze/BreezeLauncherAndroid/releases/download/v<versionName>/BreezeLauncher-default-release.apk`
 
-Use the Gitee API (`POST /repos/{owner}/{repo}/releases` then
-`POST /repos/{owner}/{repo}/releases/{id}/attach_files`) with a Gitee
-personal access token (`projects` scope). Do **not** upload the APK to
-the `BreezeLauncherApp` repo — that repo only carries `update.json` and
-`changeLog/*.md`.
+Use the Gitee API with a Gitee personal access token (`projects` scope).
+Do **not** upload the APK to the `BreezeLauncherApp` repo — that repo
+only carries `update.json` and `changeLog/*.md`.
 
 ## Changelog format (mandatory)
 
@@ -260,5 +269,6 @@ release tag to re-sync `update.json` to Gitee.
   `BreezeLauncherApp` repo only carries `update.json` and
   `changeLog/*.md` — putting the APK there does nothing for users.
 - **Forgetting the Gitee APK mirror entirely.** The release workflow
-  only mirrors text files. Without the manual APK mirror in step 4,
-  Gitee-channel users (mainland China on AUTO) hit a 404 on download.
+  creates the Gitee release and fills its body, but does **not** attach
+  the APK. Without the manual APK upload in step 4, Gitee-channel users
+  (mainland China on AUTO) hit a 404 on download.

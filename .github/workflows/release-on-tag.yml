@@ -18,11 +18,14 @@ name: 'Release on publish'
 #      (update.json + changeLog/*.md), exactly like
 #      sync-update-to-gitee.yml does on regular pushes.
 #
-# NOTE: the APK is NOT mirrored to a Gitee release. Gitee caps a single
-# release attachment at 100 MB and uploads from GitHub Actions are slow
-# (~150 KB/s), so mirroring the full APK was impractical. The app
-# downloads the APK from the GitHub release directly (optionally via a
-# gh-proxy mirror configured in Settings → Links).
+# NOTE: the release body (changelog) is mirrored to a Gitee release on
+# the BreezeLauncherAndroid repo (same tag), but the APK is NOT attached
+# by this workflow. Gitee caps a single release attachment at 100 MB and
+# uploads from GitHub Actions are slow (~150 KB/s), so the APK is
+# uploaded manually by the maintainer (or an AI agent) right after this
+# workflow finishes — see AGENTS.md "Gitee APK mirror". The app downloads
+# the APK from the GitHub release directly (optionally via a gh-proxy
+# mirror configured in Settings → Links).
 #
 # Tag naming convention: v<versionName>, e.g. v2026.7.17. The leading `v`
 # is stripped to obtain the versionName. versionCode is derived from the
@@ -55,6 +58,7 @@ concurrency:
 env:
   GITEE_REPO: wisebreeze/BreezeLauncherApp
   GITEE_BRANCH: main
+  GITEE_RELEASE_REPO: wisebreeze/BreezeLauncherAndroid
   APK_ASSET_NAME: BreezeLauncher-default-release.apk
   ARTIFACT_RELEASE_TAG: artifact
 
@@ -346,6 +350,64 @@ jobs:
           git push origin "${{ env.GITEE_BRANCH }}"
           echo "Pushed to Gitee: https://gitee.com/${{ env.GITEE_REPO }}"
 
+      - name: Create Gitee release (changelog only, no APK)
+        # Mirrors the release body to a Gitee release on
+        # BreezeLauncherAndroid (same tag). The APK is intentionally NOT
+        # attached here — it must be uploaded manually right after this
+        # workflow finishes (see AGENTS.md "Gitee APK mirror").
+        continue-on-error: true
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_RELEASE_REPO: ${{ env.GITEE_RELEASE_REPO }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if [ -z "$GITEE_TOKEN" ]; then
+            echo "::error::GITEE_TOKEN secret is not set."
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse
+          token = os.environ['GITEE_TOKEN']
+          repo = os.environ['GITEE_RELEASE_REPO']
+          tag = os.environ['RELEASE_TAG']
+          with open('/tmp/changelog.md') as f:
+              body = f.read().rstrip() + '\n'
+          base = f"https://gitee.com/api/v5/repos/{repo}"
+          fields = {
+              'access_token': token,
+              'tag_name': tag,
+              'name': tag,
+              'body': body,
+              'target_commitish': 'main',
+              'prerelease': 'false',
+          }
+          # Idempotent: if the release already exists (re-runs / force-update
+          # re-dispatch), PATCH its body; otherwise create it.
+          existing = None
+          try:
+              req = urllib.request.Request(f"{base}/releases/tags/{tag}?access_token={token}")
+              with urllib.request.urlopen(req) as resp:
+                  existing = json.loads(resp.read())
+          except urllib.error.HTTPError as e:
+              if e.code != 404:
+                  raise
+          if existing and existing.get('id'):
+              rid = existing['id']
+              data = urllib.parse.urlencode(fields).encode()
+              req = urllib.request.Request(f"{base}/releases/{rid}", data=data, method='PATCH')
+              with urllib.request.urlopen(req) as resp:
+                  d = json.loads(resp.read())
+              print(f"Updated Gitee release id={d.get('id')} tag={d.get('tag_name')}")
+          else:
+              data = urllib.parse.urlencode(fields).encode()
+              req = urllib.request.Request(f"{base}/releases", data=data, method='POST')
+              with urllib.request.urlopen(req) as resp:
+                  d = json.loads(resp.read())
+              print(f"Created Gitee release id={d.get('id')} tag={d.get('tag_name')}")
+          print(f"URL: https://gitee.com/{repo}/releases/tag/{tag}")
+          print("NOTE: APK must be uploaded manually to this Gitee release.")
+          PY
+
       - name: Notify Discord (English changelog)
         # Posts the English section of the release body to the CubeVisage
         # Discord server's app channel as a markdown embed.
@@ -369,3 +431,4 @@ jobs:
           echo "- Release: https://github.com/${{ github.repository }}/releases/tag/${{ steps.tag.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
           echo "- Gitee manifest: https://gitee.com/${{ env.GITEE_REPO }}/raw/${{ env.GITEE_BRANCH }}/update.json" >> $GITHUB_STEP_SUMMARY
           echo "- Gitee changelog: https://gitee.com/${{ env.GITEE_REPO }}/raw/${{ env.GITEE_BRANCH }}/changeLog/${{ steps.tag.outputs.version_name }}.md" >> $GITHUB_STEP_SUMMARY
+          echo "- Gitee release: https://gitee.com/${{ env.GITEE_RELEASE_REPO }}/releases/tag/${{ steps.tag.outputs.tag }} (APK uploaded manually)" >> $GITHUB_STEP_SUMMARY
