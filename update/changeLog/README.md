@@ -1,12 +1,12 @@
 # Changelog Files
 
 Each released version has its own Markdown file named `<versionName>.md`,
-for example `26.7.17.md`.
+for example `2026.7.17.md`.
 
 ## Naming convention
 
 - File name **must** match the `version` field in `update.json` exactly
-  (e.g. `version: "26.7.17"` → `26.7.17.md`).
+  (e.g. `version: "2026.7.17"` → `2026.7.17.md`).
 - Use the bare version name without any prefix or suffix — no `v`, no
   `-release`, no date.
 
@@ -68,7 +68,7 @@ entries get truncated and ignored.
 ### Rules
 
 1. **No top-level heading** — the release title (which mirrors the tag,
-   e.g. `v26.7.17`) already serves as the heading. Do **not** start the
+   e.g. `v2026.7.17`) already serves as the heading. Do **not** start the
    body with `# <versionName>`; it would duplicate the release title.
 2. **English section** — starts with `## English` and contains all
    English content until the separator.

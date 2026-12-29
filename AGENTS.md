@@ -24,13 +24,13 @@ Before publishing, verify:
 
 ## Version naming
 
-- **Tag**: `v<versionName>`, e.g. `v26.7.17`. Always lowercase `v`.
-- **versionName**: `<yearPart>.<M>.<D>`, where `yearPart = year - 2000`
-  for years 2000–2099. Month and day are **not** zero-padded.
-  Examples: `26.7.17`, `3010.6.1`.
+- **Tag**: `v<versionName>`, e.g. `v2026.7.17`. Always lowercase `v`.
+- **versionName**: `<YYYY>.<M>.<D>` with the full four-digit year.
+  Month and day are **not** zero-padded. Example: `2026.7.17`.
 - **versionCode**: derived automatically by the workflow as
-  `<yearPart><MM><DD>` (month/day zero-padded). Example: `26.7.17` →
-  `260717`. You do **not** set versionCode manually.
+  `<YYYY><MM><DD>` (month/day zero-padded). Example: `2026.7.17` →
+  `20260717`; the build's real versionCode is `<YYYY><MM><DD><HH>` and
+  is read from the APK. You do **not** set versionCode manually.
 
 Never reuse a versionName. Once a tag is published it is permanent.
 
@@ -42,10 +42,10 @@ Go to
 https://github.com/wisebreeze/BreezeLauncherAndroid/releases/new
 (or Releases → Draft a new release).
 
-- **Choose a tag**: type `v<versionName>` (e.g. `v26.7.17`) and select
+- **Choose a tag**: type `v<versionName>` (e.g. `v2026.7.17`) and select
   "Create new tag: v<versionName> on publish". The tag is created from
   `main` automatically when you publish.
-- **Release title**: `v<versionName>`, e.g. `v26.7.17`. This matches the
+- **Release title**: `v<versionName>`, e.g. `v2026.7.17`. This matches the
   tag and is what users see on the release page. (Cosmetic; the app does
   not read it.)
 - **Description**: paste the bilingual changelog following the format
@@ -177,7 +177,7 @@ entries get truncated and ignored.
 ### Rules
 
 1. **No top-level heading** — the release title (which mirrors the tag,
-   e.g. `v26.7.17`) already serves as the heading. Do **not** start the
+   e.g. `v2026.7.17`) already serves as the heading. Do **not** start the
    body with `# <versionName>`; it would duplicate the release title.
 2. **English section** — starts with `## English`, runs until the `---`
    separator.
@@ -254,7 +254,7 @@ release tag to re-sync `update.json` to Gitee.
   edits get clobbered. Set force-update fields **after** the workflow
   runs.
 - **Reusing a versionName.** Tags are immutable. If you need to
-  re-release, bump the version (e.g. `26.7.17` → `26.7.18`).
+  re-release, bump the version (e.g. `2026.7.17` → `2026.7.18`).
 - **Uploading the APK to the wrong Gitee repo.** The APK mirror goes on
   Gitee `BreezeLauncherAndroid` (same name as GitHub). The
   `BreezeLauncherApp` repo only carries `update.json` and

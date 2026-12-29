@@ -8,8 +8,8 @@ extracts the English section, and posts it as a Discord embed
 Env vars:
   DISCORD_WEBHOOK   Discord webhook URL (from repo secret)
   CHANGELOG_FILE    Path to the release body markdown (default /tmp/changelog.md)
-  VERSION_NAME      Version name (e.g. 26.8.10)
-  RELEASE_TAG       Release tag (e.g. v26.8.10)
+  VERSION_NAME      Version name (e.g. 2026.8.10)
+  RELEASE_TAG       Release tag (e.g. v2026.8.10)
   RELEASE_URL       GitHub release URL
 
 The User-Agent header is set to avoid Cloudflare 403 (code 1010) blocks
